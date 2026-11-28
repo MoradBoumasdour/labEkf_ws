@@ -31,18 +31,18 @@ class ekfNode(Node):
         self.declare_parameter('pose', [0.0, 0.0, 0.0, 0.0, 0.0])
         self.declare_parameter('sigma', [0.1, 0.1, 0.05, 0.1, 0.1])
         self.declare_parameter('std_lin_vel', 0.08)
-        self.declare_parameter('std_ang_vel',1.0)
+        self.declare_parameter('ang_vel', 1.0)
         self.declare_parameter('std_range', 0.1)
-        self.declare_parameter('std_bearing', 1.0)
-        self.declare_parameter('std_w_imu', 2.0)
+        self.declare_parameter('bearing', 1.0)
+        self.declare_parameter('w_imu', 2.0)
         pose = self.get_parameter('pose').get_parameter_value().double_array_value
         sigma = self.get_parameter('sigma').get_parameter_value().double_array_value
         std_lin_vel = self.get_parameter('std_lin_vel').get_parameter_value().double_value
-        std_ang_vel = self.get_parameter('std_ang_vel').get_parameter_value().double_value
+        ang_vel = self.get_parameter('ang_vel').get_parameter_value().double_value
         std_range = self.get_parameter('std_range').get_parameter_value().double_value
-        std_bearing = self.get_parameter('std_bearing').get_parameter_value().double_value
-        std_w_imu = self.get_parameter('std_w_imu').get_parameter_value().double_value
-        
+        bearing = self.get_parameter('bearing').get_parameter_value().double_value
+        w_imu = self.get_parameter('w_imu').get_parameter_value().double_value
+
         #data
         self.u = np.array([0.0, 1e-6])
         (self.ekf,
@@ -55,7 +55,7 @@ class ekfNode(Node):
         self.eval_Ht_odom,
         self.Q_landm,
         self.Q_odom,
-        self.Q_imu)= self.constructor(pose, sigma, std_lin_vel, std_ang_vel, std_range, std_bearing, std_w_imu)
+        self.Q_imu)= self.constructor(pose, sigma, std_lin_vel, ang_vel, std_range, bearing, w_imu)
 
         self.declare_parameter('landmarksid', [0])
         self.landmarksid = self.get_parameter('landmarksid').get_parameter_value().integer_array_value
@@ -84,7 +84,7 @@ class ekfNode(Node):
         self.timer = self.create_timer(self.timer_period, self.timer_callback)
 
 
-    def constructor(self, pose, sigma, std_lin_vel, std_ang_vel, std_range, std_bearing, std_w_imu):
+    def constructor(self, pose, sigma, std_lin_vel, ang_vel, std_range, bearing, w_imu):
 
         #probabiistic model paramters
         dim_x = 5
@@ -94,7 +94,7 @@ class ekfNode(Node):
         
         # motion model
         std_lin_vel = std_lin_vel
-        std_ang_vel = np.deg2rad(std_ang_vel)
+        std_ang_vel = np.deg2rad(ang_vel)
         sigma_u = np.array([std_lin_vel, std_ang_vel])
         Mt = np.diag([std_lin_vel**2, std_ang_vel**2])
         eval_gux = sample_velocity_motion_model_5d
@@ -102,7 +102,7 @@ class ekfNode(Node):
         
         # landmark model
         std_range = std_range
-        std_bearing = np.deg2rad(std_bearing)
+        std_bearing = np.deg2rad(bearing)
         sigma_z = np.array([std_range, std_bearing])
         Q_landm = np.diag([std_range**2, std_bearing**2])
         _, eval_Ht_landm = landmark_sm_simpy_5d()
@@ -113,7 +113,7 @@ class ekfNode(Node):
         _, eval_Ht_odom = odom_sm_simpy_5d()
 
         #imu model
-        std_w_imu = np.deg2rad(std_w_imu)
+        std_w_imu = np.deg2rad(w_imu)
         sigma_imu = std_w_imu
         Q_imu = np.array([[std_w_imu**2]])        
         _, eval_Ht_imu = imu_sm_simpy_5d()

@@ -7,6 +7,6 @@ ekfNode:
     pose: [0.0, 0.0, 0.0]
     sigma: [0.1, 0.1, 0.05]
     std_lin_vel: 0.01
-    std_ang_vel: 0.05
+    ang_vel: 0.05
     std_range: 0.01
-    std_bearing: 0.05
+    bearing: 0.05

@@ -29,20 +29,19 @@ class ekfNode(Node):
         self.declare_parameter('pose', [0.0, 0.0, 0.0, 0.0, 0.0])
         self.declare_parameter('sigma', [0.1, 0.1, 0.05, 0.1, 0.1])
         self.declare_parameter('std_lin_vel', 0.08)
-        self.declare_parameter('std_ang_vel', 1.0)
+        self.declare_parameter('ang_vel', 1.0)
         self.declare_parameter('std_range', 0.1)
-        self.declare_parameter('std_bearing', 1.0)
+        self.declare_parameter('bearing', 1.0)
         pose = self.get_parameter('pose').get_parameter_value().double_array_value
         sigma = self.get_parameter('sigma').get_parameter_value().double_array_value
         std_lin_vel = self.get_parameter('std_lin_vel').get_parameter_value().double_value
-        std_ang_vel = self.get_parameter('std_ang_vel').get_parameter_value().double_value
+        ang_vel = self.get_parameter('ang_vel').get_parameter_value().double_value
         std_range = self.get_parameter('std_range').get_parameter_value().double_value
-        std_bearing = self.get_parameter('std_bearing').get_parameter_value().double_value
-        
+        bearing = self.get_parameter('bearing').get_parameter_value().double_value
 
         #data
         self.u = np.array([0.0, 1e-6])
-        (self.ekf, self.sigma_u, self.sigma_z, self.Q_landm, self.eval_Ht) = self.constructor(pose, sigma, std_lin_vel, std_ang_vel, std_range, std_bearing)
+        (self.ekf, self.sigma_u, self.sigma_z, self.Q_landm, self.eval_Ht) = self.constructor(pose, sigma, std_lin_vel, ang_vel, std_range, bearing)
 
         self.declare_parameter('landmarksid', [0])
         self.landmarksid = self.get_parameter('landmarksid').get_parameter_value().integer_array_value
@@ -70,7 +69,7 @@ class ekfNode(Node):
         self.timer = self.create_timer(self.timer_period, self.timer_callback)
 
 
-    def constructor(self, pose, sigma, std_lin_vel, std_ang_vel, std_range, std_bearing):
+    def constructor(self, pose, sigma, std_lin_vel, ang_vel, std_range, bearing):
 
         #probabiistic model paramters
         dim_x = 3
@@ -78,7 +77,7 @@ class ekfNode(Node):
 
         #noise parameters for velocity motion model
         std_lin_vel = std_lin_vel
-        std_ang_vel = np.deg2rad(std_ang_vel)
+        std_ang_vel = np.deg2rad(ang_vel)
         sigma_u = np.array([std_lin_vel, std_ang_vel])
         Mt = np.diag([std_lin_vel**2, std_ang_vel**2])
 
@@ -89,7 +88,7 @@ class ekfNode(Node):
         
         # Define noise params and Q for landmark sensor model
         std_range = std_range
-        std_bearing = np.deg2rad(std_bearing)
+        std_bearing = np.deg2rad(bearing)
         sigma_z = np.array([std_range, std_bearing])
         Q_landm = np.diag([std_range**2, std_bearing**2])
 
