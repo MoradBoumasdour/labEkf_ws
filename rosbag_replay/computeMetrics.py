@@ -6,15 +6,15 @@ from rclpy.time import Time
 from rosbag2_reader_py import Rosbag2Reader
 
 BAGS = {
-    "task1": ("Task 1", os.path.expanduser("~/labEkf_ws/real_task1")),
-    "task2": ("Task 2", os.path.expanduser("~/labEkf_ws/real_task2")),
+    "task1": ("Task 1", os.path.expanduser("~/labEkf_ws/rosbag_replay/real_task1")),
+    "task2": ("Task 2", os.path.expanduser("~/labEkf_ws/rosbag_replay/real_task2")),
 }
-OUT_DIR = os.path.expanduser("~/labEkf_ws/report")
+OUT_DIR = os.path.expanduser("~/labEkf_ws/rosbag_replay/plots")
 
 # True for real robot (map + real landmarks); False for simulation (grid + sim landmarks)
 IS_REAL = True
-PGM_PATH = os.path.expanduser("~/labEkf_ws/map_and_landmark/map.pgm")
-YAML_PATH = os.path.expanduser("~/labEkf_ws/map_and_landmark/map.yaml")
+PGM_PATH = os.path.expanduser("~/labEkf_ws/rosbag_replay/map_and_landmark/map.pgm")
+YAML_PATH = os.path.expanduser("~/labEkf_ws/rosbag_replay/map_and_landmark/map.yaml")
 
 LANDMARKS_REAL = {
     0: (4.927, 0.772), 1: (3.758, 1.431), 2: (1.851, 0.379),
