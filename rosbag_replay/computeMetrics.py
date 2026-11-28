@@ -6,15 +6,15 @@ from rclpy.time import Time
 from rosbag2_reader_py import Rosbag2Reader
 
 BAGS = {
-    "task1": ("Task 1", os.path.expanduser("~/labEkf_ws/sim_task1")),
-    "task2": ("Task 2", os.path.expanduser("~/labEkf_ws/sim_task2")),
+    "task1": ("Task 1", os.path.expanduser("~/labEkf_ws/rosbag_replay/real_task1")),
+    "task2": ("Task 2", os.path.expanduser("~/labEkf_ws/rosbag_replay/real_task2")),
 }
-OUT_DIR = os.path.expanduser("~/labEkf_ws/report")
+OUT_DIR = os.path.expanduser("~/labEkf_ws/rosbag_replay/plots")
 
 # True for real robot (map + real landmarks); False for simulation (grid + sim landmarks)
-IS_REAL = False
-PGM_PATH = os.path.expanduser("~/labEkf_ws/map.pgm")
-YAML_PATH = os.path.expanduser("~/labEkf_ws/map.yaml")
+IS_REAL = True
+PGM_PATH = os.path.expanduser("~/labEkf_ws/rosbag_replay/map_and_landmark/map.pgm")
+YAML_PATH = os.path.expanduser("~/labEkf_ws/rosbag_replay/map_and_landmark/map.yaml")
 
 LANDMARKS_REAL = {
     0: (4.927, 0.772), 1: (3.758, 1.431), 2: (1.851, 0.379),
@@ -66,7 +66,7 @@ map_data = load_map() if (IS_REAL and os.path.exists(PGM_PATH)) else None
 
 for prefix, (title, bag_path) in BAGS.items():
     if not os.path.isdir(bag_path) or not os.listdir(bag_path):
-        print(f"Salto {title}: percorso bag vuoto o non impostato ({bag_path})")
+        print(f"Skipping {title}: empty bag or path not valid ({bag_path})")
         continue
 
     reader = Rosbag2Reader(bag_path)

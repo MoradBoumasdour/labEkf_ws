@@ -77,8 +77,13 @@ class ekfNode(Node):
         dim_u = 2
 
         #noise parameters for velocity motion model
+<<<<<<< HEAD
         std_lin_vel = std_lin_vel
         std_ang_vel = np.deg2rad(std_ang_vel)
+=======
+        std_lin_vel = 0.08 #[m/s]
+        std_ang_vel = np.deg2rad(1.0)#[rad/s]
+>>>>>>> 8d9e0d06154f2330cabae39a0670579e98bb3b0f
         sigma_u = np.array([std_lin_vel, std_ang_vel])
         Mt = np.diag([std_lin_vel**2, std_ang_vel**2])
 
@@ -88,8 +93,13 @@ class ekfNode(Node):
         
         
         # Define noise params and Q for landmark sensor model
+<<<<<<< HEAD
         std_range = std_range
         std_bearing = np.deg2rad(std_bearing)
+=======
+        std_range = 0.1   #[m]
+        std_bearing = np.deg2rad(1.0) #[rad]
+>>>>>>> 8d9e0d06154f2330cabae39a0670579e98bb3b0f
         sigma_z = np.array([std_range, std_bearing])
         Q_landm = np.diag([std_range**2, std_bearing**2])
 
@@ -98,9 +108,15 @@ class ekfNode(Node):
 
         ekf = RobotEKF(dim_x=dim_x, dim_u=dim_u, eval_gux=eval_gux, eval_Gt=eval_Gt, eval_Vt=eval_Vt)
 
+<<<<<<< HEAD
         ekf.mu = np.array(pose)  # x, y, theta
         ekf.Sigma = np.diag(sigma) #0.1 0.1 0.05
 
+=======
+        ekf.mu = np.array([2.0, 0.5, 0.0])  # x, y, theta
+        ekf.Sigma = np.diag([0.01, 0.01, 0.05])
+    
+>>>>>>> 8d9e0d06154f2330cabae39a0670579e98bb3b0f
         ekf.Mt = Mt
 
         return ekf, sigma_u, sigma_z, Q_landm, eval_Ht
