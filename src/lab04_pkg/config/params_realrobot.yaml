@@ -1,6 +1,12 @@
-/**:
+ekfNode:
   ros__parameters:
     landmark_topic: '/camera/landmarks'
     landmarksid: [0, 1, 2, 4, 6, 7, 10, 11, 14]
     landmarksx: [4.927, 3.758, 1.851, 1.616, 2.609, 3.924, 1.150, 3.058, 4.179]
     landmarksy: [0.772, 1.431, 0.379, -0.025, 0.239, 0.599, 1.227, 0.159, 0.324]
+    pose: [0.0, 0.0, 0.0]
+    sigma: [0.1, 0.1, 0.05]
+    std_lin_vel: 0.01
+    std_ang_vel: 0.05
+    std_range: 0.01
+    std_bearing: 0.05

@@ -26,9 +26,23 @@ class ekfNode(Node):
 
         super().__init__('ekfNode')
 
+        self.declare_parameter('pose', [0.0, 0.0, 0.0, 0.0, 0.0])
+        self.declare_parameter('sigma', [0.1, 0.1, 0.05, 0.1, 0.1])
+        self.declare_parameter('std_lin_vel', 0.08)
+        self.declare_parameter('std_ang_vel', 1.0)
+        self.declare_parameter('std_range', 0.1)
+        self.declare_parameter('std_bearing', 1.0)
+        pose = self.get_parameter('pose').get_parameter_value().double_array_value
+        sigma = self.get_parameter('sigma').get_parameter_value().double_array_value
+        std_lin_vel = self.get_parameter('std_lin_vel').get_parameter_value().double_value
+        std_ang_vel = self.get_parameter('std_ang_vel').get_parameter_value().double_value
+        std_range = self.get_parameter('std_range').get_parameter_value().double_value
+        std_bearing = self.get_parameter('std_bearing').get_parameter_value().double_value
+        
+
         #data
         self.u = np.array([0.0, 1e-6])
-        (self.ekf, self.sigma_u, self.sigma_z, self.Q_landm, self.eval_Ht) = self.constructor()
+        (self.ekf, self.sigma_u, self.sigma_z, self.Q_landm, self.eval_Ht) = self.constructor(pose, sigma, std_lin_vel, std_ang_vel, std_range, std_bearing)
 
         self.declare_parameter('landmarksid', [0])
         self.landmarksid = self.get_parameter('landmarksid').get_parameter_value().integer_array_value
@@ -56,15 +70,15 @@ class ekfNode(Node):
         self.timer = self.create_timer(self.timer_period, self.timer_callback)
 
 
-    def constructor(self):
+    def constructor(self, pose, sigma, std_lin_vel, std_ang_vel, std_range, std_bearing):
 
         #probabiistic model paramters
         dim_x = 3
         dim_u = 2
 
         #noise parameters for velocity motion model
-        std_lin_vel = 0.08 #before 0.08
-        std_ang_vel = np.deg2rad(1.0)#1.0  # [rad/s]
+        std_lin_vel = std_lin_vel
+        std_ang_vel = np.deg2rad(std_ang_vel)
         sigma_u = np.array([std_lin_vel, std_ang_vel])
         Mt = np.diag([std_lin_vel**2, std_ang_vel**2])
 
@@ -74,8 +88,8 @@ class ekfNode(Node):
         
         
         # Define noise params and Q for landmark sensor model
-        std_range = 0.1 #0.1  # [m]
-        std_bearing = np.deg2rad(1.0) #1.0  # [rad]
+        std_range = std_range
+        std_bearing = np.deg2rad(std_bearing)
         sigma_z = np.array([std_range, std_bearing])
         Q_landm = np.diag([std_range**2, std_bearing**2])
 
@@ -84,9 +98,9 @@ class ekfNode(Node):
 
         ekf = RobotEKF(dim_x=dim_x, dim_u=dim_u, eval_gux=eval_gux, eval_Gt=eval_Gt, eval_Vt=eval_Vt)
 
-        ekf.mu = np.array([2.0, 0.5, 0.0])  # x, y, theta
-        ekf.Sigma = np.diag([0.01, 0.01, 0.05]) #0.1 0.1 0.05
-    
+        ekf.mu = np.array(pose)  # x, y, theta
+        ekf.Sigma = np.diag(sigma) #0.1 0.1 0.05
+
         ekf.Mt = Mt
 
         return ekf, sigma_u, sigma_z, Q_landm, eval_Ht
