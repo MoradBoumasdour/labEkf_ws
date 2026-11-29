@@ -18,7 +18,7 @@ def sample_velocity_motion_model( x, u, a, dt):
 
     return np.array([x_prime, y_prime, theta_prime])
 
-def jacocbian_motion_model(x, u, dt):
+def jacobian_motion_model(x, u, dt):
     x, y, theta, v, w, dt = symbols('x y theta v w dt')
     R = v / w
     beta = theta + w * dt
@@ -36,7 +36,7 @@ def jacocbian_motion_model(x, u, dt):
     Vt = gux.jacobian(Matrix([v, w]))
     eval_Vt = sympy.lambdify((x, y, theta, v, w, dt), Vt, "numpy")
 
-    return eval_gux, eval_Gt, eval_Vt, 
+    return eval_gux, eval_Gt, eval_Vt
 
 
 def main():
@@ -71,7 +71,7 @@ def main():
     plt.title("velocity motion model sampling")
     plt.show()
 
-    jacocbian_motion_model(x,u,dt)
+    jacobian_motion_model(x,u,dt)
 
 if __name__ == "__main__":
     main()
