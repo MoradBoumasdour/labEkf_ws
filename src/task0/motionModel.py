@@ -58,10 +58,10 @@ def main():
 
     plt.scatter(0, 0, s=20, facecolors='b', edgecolors='b')
 
-    for x_ in x_prime[:200]:
+    for x_ in x_prime[:500]:
         plt.scatter(x_[0], x_[1],s=10, facecolors='r', edgecolors='none', alpha=0.6)
 
-    for x_ in x_second[:200]:
+    for x_ in x_second[:500]:
         plt.scatter(x_[0], x_[1],s=10, facecolors='g', edgecolors='none', alpha=0.6)
 
     plt.xlim(left=-0.1)

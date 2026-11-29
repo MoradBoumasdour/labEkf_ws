@@ -1,4 +1,4 @@
-ekfNodes:
+ekfNode:
   ros__parameters:
     landmark_topic: '/camera/landmarks'
     landmarksid: [0, 1, 2, 4, 6, 7, 10, 11, 14]

@@ -1,9 +1,7 @@
 import rclpy
 from rclpy.node import Node
-
 import numpy as np
 import tf_transformations
-from rclpy.node import Node
 from nav_msgs.msg import Odometry
 from lab04_pkg.probabilistic_models import (
     sample_velocity_motion_model,
@@ -26,8 +24,8 @@ class ekfNode(Node):
 
         super().__init__('ekfNode')
 
-        self.declare_parameter('pose', [0.0, 0.0, 0.0, 0.0, 0.0])
-        self.declare_parameter('sigma', [0.1, 0.1, 0.05, 0.1, 0.1])
+        self.declare_parameter('pose', [0.0, 0.0, 0.0])
+        self.declare_parameter('sigma', [0.1, 0.1, 0.05])
         self.declare_parameter('std_lin_vel', 0.08)
         self.declare_parameter('ang_vel', 1.0)
         self.declare_parameter('std_range', 0.1)
