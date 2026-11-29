@@ -10,4 +10,6 @@ ekfNode:
     ang_vel: 1.0
     std_range: 0.1
     bearing: 1.0
+    omom_v: 0.02
+    omom_w: 0.5
     w_imu: 2.0

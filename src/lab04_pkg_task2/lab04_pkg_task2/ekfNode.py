@@ -34,6 +34,8 @@ class ekfNode(Node):
         self.declare_parameter('std_range', 0.1)
         self.declare_parameter('bearing', 1.0)
         self.declare_parameter('w_imu', 2.0)
+        self.declare_parameter('omom_v', 0.02)
+        self.declare_parameter('omom_w', 0.5)
         pose = self.get_parameter('pose').get_parameter_value().double_array_value
         sigma = self.get_parameter('sigma').get_parameter_value().double_array_value
         std_lin_vel = self.get_parameter('std_lin_vel').get_parameter_value().double_value
@@ -41,7 +43,8 @@ class ekfNode(Node):
         std_range = self.get_parameter('std_range').get_parameter_value().double_value
         bearing = self.get_parameter('bearing').get_parameter_value().double_value
         w_imu = self.get_parameter('w_imu').get_parameter_value().double_value
-
+        omom_v = self.get_parameter('omom_v').get_parameter_value().double_value
+        omom_w = self.get_parameter('omom_w').get_parameter_value().double_value
         #data
         self.u = np.array([0.0, 1e-6])
         (self.ekf,
@@ -54,7 +57,7 @@ class ekfNode(Node):
         self.eval_Ht_odom,
         self.Q_landm,
         self.Q_odom,
-        self.Q_imu)= self.constructor(pose, sigma, std_lin_vel, ang_vel, std_range, bearing, w_imu)
+        self.Q_imu)= self.constructor(pose, sigma, std_lin_vel, ang_vel, std_range, bearing, w_imu, omom_v, omom_w)
 
         self.declare_parameter('landmarksid', [0])
         self.landmarksid = self.get_parameter('landmarksid').get_parameter_value().integer_array_value
@@ -83,7 +86,7 @@ class ekfNode(Node):
         self.timer = self.create_timer(self.timer_period, self.timer_callback)
 
 
-    def constructor(self, pose, sigma, std_lin_vel, ang_vel, std_range, bearing, w_imu):
+    def constructor(self, pose, sigma, std_lin_vel, ang_vel, std_range, bearing, w_imu, omom_v, omom_w):
 
         #probabiistic model paramters
         dim_x = 5
@@ -107,8 +110,10 @@ class ekfNode(Node):
         _, eval_Ht_landm = landmark_sm_simpy_5d()
 
         #odom model
-        sigma_odom = sigma_u
-        Q_odom = Mt
+        std_omom_v = omom_v
+        std_omom_w = np.deg2rad(omom_w)
+        sigma_odom = np.array([std_omom_v, std_omom_w])
+        Q_odom = np.diag([std_omom_v**2, std_omom_w**2])
         _, eval_Ht_odom = odom_sm_simpy_5d()
 
         #imu model
